@@ -37,8 +37,8 @@ jobs:
         env:
           DATABASE_URL: file:./demo.db
 
-      - name: Compilar el sitio estático
-        run: npm run demo:build
+      - name: Compilar el sitio estático (una vez por rol)
+        run: npm run demo:sitio
         env:
           DATABASE_URL: file:./demo.db
 
@@ -46,7 +46,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: out
+          path: dist-demo
 
   deploy:
     needs: build

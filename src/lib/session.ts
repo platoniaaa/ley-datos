@@ -2,13 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { ROLES_P360, type Role } from "@/lib/constants";
+import { rolDemo } from "@/lib/demo/roles";
 
 // MAQUETA: el sitio se genera estático para GitHub Pages, por lo que no hay autenticación
-// ni sesión real. Todas las pantallas se prerenderizan con el usuario administrador de
-// Procesos360, que es el rol con visibilidad completa. La versión con servidor usa
-// Auth.js (ver rama main).
+// ni sesión real. Cada compilación fija un rol (DEMO_ROL) y prerenderiza todas las
+// pantallas con ese usuario, de modo que hay un sitio por rol. La versión con servidor
+// usa Auth.js (ver rama main).
 
-const EMAIL_DEMO = "admin@procesos360.cl";
+const EMAIL_DEMO = rolDemo(process.env.DEMO_ROL).email;
 
 export type SesionDemo = {
   user: { id: string; name: string; email: string; role: Role; empresaId: string | null };

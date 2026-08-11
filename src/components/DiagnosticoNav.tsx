@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ROLES, type Role } from "@/lib/constants";
+import { rolDemo } from "@/lib/demo/roles";
 
 // Sub-navegación horizontal para las secciones de un diagnóstico.
 // El viaje del Documento Funcional Base: resumen → config → cuestionario → motores → reportes.
@@ -21,7 +22,9 @@ const TABS: { key: string; suffix: string; label: string }[] = [
 ];
 
 export function DiagnosticoNav({ id, active, role }: { id: string; active: string; role?: Role }) {
-  if (role === ROLES.RESPONSABLE_DOMINIO) return null;
+  // MAQUETA: cada sitio se compila para un rol; si la página no lo pasa, se usa el del build.
+  const rolActual = role ?? rolDemo(process.env.NEXT_PUBLIC_DEMO_ROL).role;
+  if (rolActual === ROLES.RESPONSABLE_DOMINIO) return null;
   return (
     <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200 pb-px print:hidden">
       {TABS.map((t) => {

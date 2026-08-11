@@ -9,6 +9,7 @@ import { Tour } from "@/components/Tour";
 import { BotonTour } from "@/components/BotonTour";
 import { pasosParaRol } from "@/lib/tour";
 import { BotonSalir } from "./BotonSalir";
+import { SelectorRol } from "./SelectorRol";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
@@ -43,6 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <p className="truncate text-xs text-slate-400">{ROLE_LABELS[session.user.role]}</p>
             </div>
           </div>
+          <SelectorRol />
           <BotonTour />
           <BotonSalir />
         </div>

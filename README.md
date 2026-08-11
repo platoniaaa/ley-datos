@@ -10,17 +10,33 @@
 > | | `main` | `demo` (esta) |
 > |---|---|---|
 > | Ejecución | servidor Node (Vercel) | HTML estático (GitHub Pages) |
-> | Autenticación | Auth.js, 5 roles | ninguna; siempre Admin Procesos360 |
+> | Autenticación | Auth.js, 5 roles | ninguna; un sitio compilado por rol |
 > | Datos | PostgreSQL/Supabase | SQLite sembrada en el build |
 > | Escritura | Server Actions | solo el cuestionario, en `localStorage` |
 > | Evidencias | Supabase Storage | metadatos de ejemplo |
 > | Asistente | modelo vía API | responde un aviso fijo |
 >
+> **Un sitio por rol.** Como el HTML es estático, el rol no puede cambiar en caliente: la
+> app se compila cinco veces, una por rol, cada una bajo su propio `basePath`. La raíz es
+> una portada para elegir, y dentro se cambia de rol desde el menú lateral.
+>
+> | Ruta | Rol | Ve |
+> |---|---|---|
+> | `/ley-datos/` | — | portada con las cinco opciones |
+> | `/ley-datos/p360/` | Administrador Procesos360 | todo + Empresas + Catálogo |
+> | `/ley-datos/consultor/` | Consultor | diagnósticos de todas las empresas |
+> | `/ley-datos/empresa/` | Administrador Empresa | solo su empresa + Mi Empresa |
+> | `/ley-datos/responsable/` | Responsable de Dominio | solo sus cuestionarios, sin secciones de gestión |
+> | `/ley-datos/direccion/` | Alta Dirección | dashboard ejecutivo, sin más navegación |
+>
 > **Cómo se genera:** `npm run demo:db` crea y siembra `prisma/demo.db` (esquema
 > `prisma/schema.demo.prisma` + `prisma/seed.ts` + `prisma/seed-demo.ts`) y
-> `npm run demo:build` prerenderiza todas las pantallas contra esa base
-> (`next build` con `output: "export"` y `basePath: "/ley-datos"`).
+> `npm run demo:sitio` (`scripts/build-demo.mjs`) compila un `next build` por rol
+> —con `DEMO_ROL` fijando el usuario y el `basePath`— y ensambla todo en `dist-demo/`
+> junto a la portada `demo/portada.html`.
 > El workflow `.github/workflows/pages.yml` hace ambos pasos en cada push a `demo`.
+>
+> Para trabajar en un solo rol: `DEMO_ROL=direccion npm run demo:build`.
 >
 > **Qué es interactivo:** el cuestionario de los dominios 7 a 10 se puede responder; las
 > respuestas quedan en el navegador del visitante y el radar de madurez y el conteo de

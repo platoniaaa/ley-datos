@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:reset": "prisma db push --force-reset && prisma db seed",
     "demo:db": "prisma db push --schema prisma/schema.demo.prisma && tsx prisma/seed.ts && tsx prisma/seed-demo.ts",
-    "demo:build": "prisma generate --schema prisma/schema.demo.prisma && next build"
+    "demo:build": "prisma generate --schema prisma/schema.demo.prisma && next build",
+    "demo:sitio": "node scripts/build-demo.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

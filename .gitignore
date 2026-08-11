@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# maqueta ensamblada (scripts/build-demo.mjs)
+/dist-demo/
+
 # production
 /build
 
