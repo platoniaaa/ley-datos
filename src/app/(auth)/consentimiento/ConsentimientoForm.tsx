@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { aceptarConsentimientoAction, type ConsentimientoState } from "./actions";
 import { DECLARACION } from "@/lib/consentimiento";
@@ -8,8 +9,13 @@ import { DECLARACION } from "@/lib/consentimiento";
 const initial: ConsentimientoState = {};
 
 export function ConsentimientoForm() {
+  const router = useRouter();
   const [state, action, pending] = useActionState(aceptarConsentimientoAction, initial);
   const [marcado, setMarcado] = useState(false);
+
+  useEffect(() => {
+    if (state.ok) router.push("/dashboard");
+  }, [state.ok, router]);
 
   return (
     <form action={action} className="space-y-4">

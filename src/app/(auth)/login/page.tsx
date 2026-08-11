@@ -1,13 +1,10 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
 import { Logo } from "@/components/Logo";
 import { LoginForm } from "./LoginForm";
 
-export default async function LoginPage() {
-  const session = await getSession();
-  if (session?.user) redirect("/dashboard");
-
+// MAQUETA: sin sesión real, la pantalla de acceso siempre se muestra (la versión con
+// servidor redirige al dashboard si ya hay sesión; ver rama main).
+export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 to-blue-50 px-4">
       <div className="w-full max-w-md">

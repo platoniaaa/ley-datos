@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { guardarRespuesta } from "./actions";
+import { leerRespuesta } from "@/lib/demo/store";
 import { VALORES, ESCALA, requiereComentario, type Valor } from "@/lib/constants";
 import { Badge, Textarea, Input, Label } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,20 @@ export function PreguntaItem({
     }, RETARDO_GUARDADO);
     return () => clearTimeout(t);
   }, [valor, comentario, riesgo, respuesta.id, soloLectura]);
+
+  // Maqueta: el sitio es estático, así que lo respondido en visitas anteriores se recupera
+  // del navegador. Va después del efecto de guardado para que la hidratación no lo dispare.
+  useEffect(() => {
+    const local = leerRespuesta(respuesta.id);
+    if (!local) return;
+    primeraCarga.current = true;
+    setValor(local.valor);
+    setComentario(local.comentario);
+    setRiesgo(local.riesgoIdentificado);
+    setEstado(
+      !requiereComentario(local.valor) || local.comentario.trim() ? "RESPONDIDA" : "PENDIENTE"
+    );
+  }, [respuesta.id]);
 
   return (
     <div className="border-b border-slate-100 px-5 py-5 last:border-0">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { prisma } from "@/lib/db";
 import { requireSession, esStaffP360 } from "@/lib/session";
 import { ROLES } from "@/lib/constants";
 import { getDiagnosticoDominio } from "@/lib/data/diagnosticos";
@@ -6,6 +7,12 @@ import { PageHeader } from "@/components/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { PreguntaItem } from "./PreguntaItem";
 import { EnviarDominio } from "./EnviarDominio";
+
+// Un cuestionario estático por dominio del catálogo (export a GitHub Pages).
+export async function generateStaticParams() {
+  const dominios = await prisma.dominio.findMany({ select: { orden: true } });
+  return dominios.map((d) => ({ orden: String(d.orden) }));
+}
 
 export default async function DominioPage({
   params,

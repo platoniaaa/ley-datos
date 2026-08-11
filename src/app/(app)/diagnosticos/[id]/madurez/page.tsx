@@ -4,6 +4,7 @@ import { fmt } from "@/lib/utils";
 import {
   getDiagnosticoFull,
   madurezDeDiagnostico,
+  inputMadurez,
   areaDeDominioMap,
   madurezDiagnosticoAnterior,
 } from "@/lib/data/diagnosticos";
@@ -11,8 +12,8 @@ import { madurezPorArea, compararMadurez } from "@/lib/engines/madurez";
 import { PageHeader } from "@/components/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { NivelBadge } from "@/components/badges";
-import { RadarChart } from "@/components/RadarChart";
 import { DiagnosticoNav } from "@/components/DiagnosticoNav";
+import { MadurezLive } from "./MadurezLive";
 
 export default async function MadurezPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,7 +21,6 @@ export default async function MadurezPage({ params }: { params: Promise<{ id: st
   const diag = await getDiagnosticoFull(id, session);
   const madurez = madurezDeDiagnostico(diag);
 
-  const radarData = madurez.dominios.map((d) => ({ label: d.nombre, value: d.promedio }));
   const areas = madurezPorArea(madurez, areaDeDominioMap(diag));
   const previa = await madurezDiagnosticoAnterior(diag, session);
   const comparacion = compararMadurez(madurez, previa);
@@ -30,50 +30,9 @@ export default async function MadurezPage({ params }: { params: Promise<{ id: st
       <DiagnosticoNav id={id} active="madurez" />
       <PageHeader title="Motor de Madurez" subtitle={`${diag.nombre} · nivel de cumplimiento por dominio, área y global`} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Gráfico radar de madurez</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <RadarChart data={radarData} />
-            <div className="mt-4 flex items-center justify-center gap-3">
-              <span className="text-sm text-slate-500">Madurez global:</span>
-              <span
-                className="text-2xl font-bold"
-                style={{ color: madurez.nivelGlobal ? NIVEL_MADUREZ[madurez.nivelGlobal].color : "#94a3b8" }}
-              >
-                {fmt(madurez.global)}
-              </span>
-              <NivelBadge nivel={madurez.nivelGlobal} />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Resultado por dominio</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full text-sm">
-              <tbody className="divide-y divide-slate-100">
-                {madurez.dominios.map((d) => (
-                  <tr key={d.dominioId}>
-                    <td className="px-5 py-2.5 text-slate-700">
-                      <span className="mr-2 text-xs text-slate-400">D{d.orden}</span>
-                      {d.nombre}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-semibold text-slate-800">{fmt(d.promedio)}</td>
-                    <td className="px-5 py-2.5 text-right">
-                      <NivelBadge nivel={d.nivel} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Radar y tabla por dominio: se recalculan en el navegador con las respuestas
+          que el visitante haya dado en el cuestionario de la maqueta. */}
+      <MadurezLive dominios={inputMadurez(diag)} />
 
       {/* Madurez por área (doc §9.4) */}
       <Card className="mt-6">

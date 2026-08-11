@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { Logo } from "@/components/Logo";
-import { signOutAction } from "@/app/(app)/actions";
 import {
   CONSENTIMIENTO_VERSION,
   CONSENTIMIENTO_VIGENCIA,
@@ -13,10 +12,7 @@ export const metadata = { title: "Consentimiento informado · Procesos360" };
 
 export default async function ConsentimientoPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  if (user.consentimientoVersion === CONSENTIMIENTO_VERSION) redirect("/dashboard");
-
-  const esActualizacion = user.consentimientoVersion !== null;
+  const esActualizacion = user?.consentimientoVersion != null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50 px-4 py-10">
@@ -63,14 +59,12 @@ export default async function ConsentimientoPage() {
 
           <div className="border-t border-slate-100 px-8 py-6">
             <ConsentimientoForm />
-            <form action={signOutAction}>
-              <button
-                type="submit"
-                className="mt-3 w-full text-center text-xs text-slate-400 hover:text-slate-600"
-              >
-                No acepto · cerrar sesión
-              </button>
-            </form>
+            <Link
+              href="/login"
+              className="mt-3 block w-full text-center text-xs text-slate-400 hover:text-slate-600"
+            >
+              No acepto · volver al acceso
+            </Link>
           </div>
         </div>
 

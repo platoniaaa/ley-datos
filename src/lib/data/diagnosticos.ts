@@ -239,10 +239,10 @@ export async function getDiagnosticoDominio(
 }
 
 /** Construye el input del motor de madurez a partir del diagnóstico completo. */
-export function madurezDeDiagnostico(
+export function inputMadurez(
   diag: Awaited<ReturnType<typeof getDiagnosticoFull>>
-) {
-  const dominios: DominioInput[] = diag.dominios
+): DominioInput[] {
+  return diag.dominios
     .filter((d) => d.incluido)
     .map((d) => ({
       dominioId: d.dominioId,
@@ -251,5 +251,10 @@ export function madurezDeDiagnostico(
       totalPreguntas: d.dominio._count.preguntas,
       respuestas: d.respuestas.map((r) => ({ preguntaId: r.id, valor: r.valor })),
     }));
-  return calcularMadurez(dominios);
+}
+
+export function madurezDeDiagnostico(
+  diag: Awaited<ReturnType<typeof getDiagnosticoFull>>
+) {
+  return calcularMadurez(inputMadurez(diag));
 }

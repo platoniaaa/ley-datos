@@ -6,6 +6,8 @@ import { Card, CardContent, Badge } from "@/components/ui";
 import { CriticidadBadge } from "@/components/badges";
 import { DiagnosticoNav } from "@/components/DiagnosticoNav";
 import { GenerarBrechasButton } from "./GenerarBrechasButton";
+import { BrechasLive } from "./BrechasLive";
+import type { RespuestaBrechaInput } from "@/lib/engines/brechas";
 
 const ORDEN_CRIT: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAJA: 3 };
 
@@ -27,6 +29,32 @@ export default async function BrechasPage({ params }: { params: Promise<{ id: st
   });
   brechas.sort((a, b) => (ORDEN_CRIT[a.criticidad] ?? 9) - (ORDEN_CRIT[b.criticidad] ?? 9));
 
+  // Insumos del motor de brechas, para que la maqueta pueda recalcularlas en el navegador
+  // con las respuestas del visitante (ver BrechasLive).
+  const dds = await prisma.diagnosticoDominio.findMany({
+    where: { diagnosticoId: id, incluido: true },
+    include: {
+      dominio: { select: { orden: true, nombre: true } },
+      respuestas: { include: { pregunta: true, evidencias: { select: { id: true } } } },
+    },
+  });
+  const inputsBrecha: RespuestaBrechaInput[] = dds.flatMap((dd) =>
+    dd.respuestas
+      .filter((r) => r.valor != null)
+      .map((r) => ({
+        respuestaId: r.id,
+        valor: r.valor,
+        comentario: r.comentario,
+        tieneEvidencia: r.evidencias.length > 0,
+        pregunta: {
+          orden: r.pregunta.orden,
+          texto: r.pregunta.texto,
+          evidenciaObligatoria: r.pregunta.evidenciaObligatoria,
+        },
+        dominio: { orden: dd.dominio.orden, nombre: dd.dominio.nombre },
+      }))
+  );
+
   const conteo = {
     CRITICA: brechas.filter((b) => b.criticidad === "CRITICA").length,
     ALTA: brechas.filter((b) => b.criticidad === "ALTA").length,
@@ -42,6 +70,8 @@ export default async function BrechasPage({ params }: { params: Promise<{ id: st
         subtitle={`${diag.nombre} · incumplimientos frente a la Ley N° 21.719`}
         actions={<GenerarBrechasButton diagnosticoId={id} />}
       />
+
+      <BrechasLive inputs={inputsBrecha} totalBuild={brechas.length} />
 
       <div className="mb-6 flex flex-wrap gap-3">
         <Resumen label="Críticas" valor={conteo.CRITICA} color="red" />

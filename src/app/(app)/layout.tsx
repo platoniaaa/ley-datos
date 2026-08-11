@@ -1,6 +1,4 @@
-import { redirect } from "next/navigation";
 import { requireSession, getCurrentUser } from "@/lib/session";
-import { CONSENTIMIENTO_VERSION } from "@/lib/consentimiento";
 import { ROLE_LABELS } from "@/lib/constants";
 import { navForRole } from "@/lib/nav";
 import { Sidebar } from "@/components/Sidebar";
@@ -10,16 +8,11 @@ import { Logo } from "@/components/Logo";
 import { Tour } from "@/components/Tour";
 import { BotonTour } from "@/components/BotonTour";
 import { pasosParaRol } from "@/lib/tour";
-import { signOutAction } from "./actions";
+import { BotonSalir } from "./BotonSalir";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
   const user = await getCurrentUser();
-
-  // Gate bloqueante: sin consentimiento vigente no se accede a la plataforma.
-  if (user && user.consentimientoVersion !== CONSENTIMIENTO_VERSION) {
-    redirect("/consentimiento");
-  }
 
   const items = navForRole(session.user.role);
   const iniciales = (user?.nombre ?? "U")
@@ -51,15 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </div>
           <BotonTour />
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            >
-              <Icon name="logout" className="h-5 w-5" />
-              Cerrar sesión
-            </button>
-          </form>
+          <BotonSalir />
         </div>
       </aside>
 

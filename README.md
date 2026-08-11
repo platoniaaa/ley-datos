@@ -1,4 +1,31 @@
-# Procesos360 LPDP
+# Procesos360 LPDP — rama `demo` (maqueta)
+
+> **Esta rama es la maqueta publicada en GitHub Pages:**
+> **https://platoniaaa.github.io/ley-datos/**
+>
+> El código de la plataforma real está en la rama **`main`**. Esta rama existe solo para
+> generar el sitio de demostración y **no debe usarse en producción**: no tiene
+> autenticación, ni base de datos, ni Server Actions.
+>
+> | | `main` | `demo` (esta) |
+> |---|---|---|
+> | Ejecución | servidor Node (Vercel) | HTML estático (GitHub Pages) |
+> | Autenticación | Auth.js, 5 roles | ninguna; siempre Admin Procesos360 |
+> | Datos | PostgreSQL/Supabase | SQLite sembrada en el build |
+> | Escritura | Server Actions | solo el cuestionario, en `localStorage` |
+> | Evidencias | Supabase Storage | metadatos de ejemplo |
+> | Asistente | modelo vía API | responde un aviso fijo |
+>
+> **Cómo se genera:** `npm run demo:db` crea y siembra `prisma/demo.db` (esquema
+> `prisma/schema.demo.prisma` + `prisma/seed.ts` + `prisma/seed-demo.ts`) y
+> `npm run demo:build` prerenderiza todas las pantallas contra esa base
+> (`next build` con `output: "export"` y `basePath: "/ley-datos"`).
+> El workflow `.github/workflows/pages.yml` hace ambos pasos en cada push a `demo`.
+>
+> **Qué es interactivo:** el cuestionario de los dominios 7 a 10 se puede responder; las
+> respuestas quedan en el navegador del visitante y el radar de madurez y el conteo de
+> brechas se recalculan en vivo con los mismos motores del servidor. El resto de las
+> acciones muestra un aviso de maqueta.
 
 Plataforma SaaS de diagnóstico, cumplimiento y certificación frente a la **Ley N° 21.719** de
 Protección de Datos Personales (Chile). Basada en el *Documento Funcional Base* y los 10 dominios

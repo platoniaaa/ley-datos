@@ -1,45 +1,51 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { ROLES, ROLES_P360, type Role } from "@/lib/constants";
+import { ROLES_P360, type Role } from "@/lib/constants";
 
-/** Sesión memoizada dentro del request. */
-export const getSession = cache(async () => auth());
+// MAQUETA: el sitio se genera estático para GitHub Pages, por lo que no hay autenticación
+// ni sesión real. Todas las pantallas se prerenderizan con el usuario administrador de
+// Procesos360, que es el rol con visibilidad completa. La versión con servidor usa
+// Auth.js (ver rama main).
 
-export async function requireSession() {
-  const session = await getSession();
-  if (!session?.user) redirect("/login");
-  return session;
-}
+const EMAIL_DEMO = "admin@procesos360.cl";
 
-/** Exige que el usuario tenga uno de los roles indicados; si no, lo manda al dashboard. */
-export async function requireRole(roles: Role[]) {
-  const session = await requireSession();
-  if (!roles.includes(session.user.role)) redirect("/dashboard");
-  return session;
-}
+export type SesionDemo = {
+  user: { id: string; name: string; email: string; role: Role; empresaId: string | null };
+};
 
-export const getCurrentUser = cache(async () => {
-  const session = await getSession();
-  if (!session?.user) return null;
-  return prisma.user.findUnique({
-    where: { id: session.user.id },
-    include: { empresa: true },
-  });
+export const getCurrentUser = cache(async () =>
+  prisma.user.findFirst({ where: { email: EMAIL_DEMO }, include: { empresa: true } })
+);
+
+export const getSession = cache(async (): Promise<SesionDemo | null> => {
+  const u = await getCurrentUser();
+  if (!u) return null;
+  return {
+    user: {
+      id: u.id,
+      name: u.nombre,
+      email: u.email,
+      role: u.role as Role,
+      empresaId: u.empresaId,
+    },
+  };
 });
 
-/**
- * Guard de las secciones de gestión de un diagnóstico (configurar, madurez,
- * brechas, riesgos, plan, roadmap, certificación, reportes, expediente).
- * El Responsable de Dominio solo responde su cuestionario: se le redirige
- * al resumen del diagnóstico.
- */
-export async function requireAccesoSecciones(diagnosticoId: string) {
-  const session = await requireSession();
-  if (session.user.role === ROLES.RESPONSABLE_DOMINIO) redirect(`/diagnosticos/${diagnosticoId}`);
+export async function requireSession(): Promise<SesionDemo> {
+  const session = await getSession();
+  if (!session) throw new Error("Maqueta sin datos: ejecuta el seed antes de compilar.");
   return session;
+}
+
+/** En la maqueta no hay cambio de rol: se devuelve la sesión demo sin restringir. */
+export async function requireRole(_roles: Role[]) {
+  return requireSession();
+}
+
+/** Guard de las secciones de gestión; en la maqueta el rol demo accede a todas. */
+export async function requireAccesoSecciones(_diagnosticoId: string) {
+  return requireSession();
 }
 
 /** ¿El usuario pertenece al staff de Procesos360 (ve todas las empresas)? */

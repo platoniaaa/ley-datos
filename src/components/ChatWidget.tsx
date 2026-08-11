@@ -70,35 +70,17 @@ export function ChatWidget() {
     const actualizarUltimo = (t: string) =>
       setMensajes([...historial, { role: "assistant", text: t }]);
 
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // El saludo inicial no aporta: se envían solo los turnos reales.
-        body: JSON.stringify({ messages: historial.filter((m) => m !== SALUDO) }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        actualizarUltimo(data?.error ?? "Ocurrió un error. Inténtalo de nuevo.");
-        return;
-      }
-
-      const reader = res.body!.getReader();
-      const decoder = new TextDecoder();
-      let acumulado = "";
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        acumulado += decoder.decode(value, { stream: true });
-        actualizarUltimo(acumulado);
-      }
-      if (!acumulado) actualizarUltimo("No obtuve respuesta. Inténtalo de nuevo.");
-    } catch {
-      actualizarUltimo("Error de conexión. Revisa tu red e inténtalo de nuevo.");
-    } finally {
-      setEnviando(false);
-    }
+    // MAQUETA: el asistente consulta un modelo desde el servidor (ver rama main). En el
+    // sitio estático no hay backend al que preguntar, así que se responde localmente.
+    await new Promise((r) => setTimeout(r, 400));
+    actualizarUltimo(
+      "Esta es una maqueta estática de la plataforma, sin servidor: el asistente no puede " +
+        "responder consultas aquí. En la versión operativa responde sobre la Ley N° 21.719 y " +
+        "sobre el estado del diagnóstico de tu empresa.\n\n" +
+        "Mientras tanto puedes recorrer el diagnóstico, la madurez por dominio, las brechas, " +
+        "los riesgos, el plan de tratamiento y el reporte ejecutivo."
+    );
+    setEnviando(false);
   }
 
   return (
